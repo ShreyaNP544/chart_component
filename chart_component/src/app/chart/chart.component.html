@@ -1,0 +1,230 @@
+<div class="chart-container w-100 h-100 flex flex-col justify-center align-center">
+  <h2 class="chart-title fs-32 fs-md-20 fs-sm-18 fw-700 text-color-black align-center">{{ chartOptions?.title || 'No Title' }}</h2>
+
+  <!-- Column Chart -->
+  <div *ngIf="chartOptions?.type === 'column'" class="column-chart w-100">
+    <div class="chart-area flex align-end justify-center h-220 h-md-150 h-sm-120">
+      <div class="y-axis-label position-absolute text-color-dark fs-12 fw-700">Value</div>
+      <div class="y-ticks position-absolute">
+        <div 
+          class="y-tick position-absolute w-100"
+          *ngFor="let tick of getAxisTicks()"
+          [style.bottom.%]="getYPercent(tick)"
+        >
+          <span class="tick-value position-absolute text-color-muted-strong fs-11 fw-600">{{ tick }}</span>
+          <span class="tick-mark position-absolute"></span>
+        </div>
+      </div>
+      <div 
+        *ngFor="let item of chartOptions?.series; let i = index"
+        class="bar cursor-pointer"
+        [style.height.%]="(item.value / getAxisMax()) * 100"
+        [style.background]="item.color"
+        [attr.title]="item.name + ': ' + item.value"
+      >
+        <span class="bar-value position-absolute transition-standard fs-16 fw-700">{{ item.value }}</span>
+      </div>
+    </div>
+    <div class="x-axis flex justify-center align-start">
+      <span 
+        *ngFor="let item of chartOptions?.series; let i = index"
+        class="x-label text-color-muted transition-standard cursor-pointer fs-14 fw-600 fs-md-10 fs-sm-9"
+        [attr.title]="item.name"
+      >
+        {{ item.name }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Line Chart -->
+  <svg *ngIf="chartOptions?.type === 'line'" class="line-chart w-100 h-320 h-md-250 h-sm-200" [attr.viewBox]="lineViewBox">
+    <!-- Grid Lines -->
+    <g class="grid">
+      <line 
+        *ngFor="let tick of getAxisTicks()"
+        [attr.x1]="lineStartX"
+        [attr.y1]="getLineY(tick)"
+        [attr.x2]="lineEndX"
+        [attr.y2]="getLineY(tick)"
+        stroke="#e0e0e0"
+        stroke-width="1"
+      />
+    </g>
+
+    <!-- Axes with Arrows -->
+    <g class="axes">
+      <line 
+        [attr.x1]="lineStartX"
+        [attr.y1]="lineTopY"
+        [attr.x2]="lineStartX"
+        [attr.y2]="lineBottomY"
+        stroke="#333"
+        stroke-width="2"
+      />
+      <polygon [attr.points]="getYAxisArrowPoints()" fill="#333" />
+      <line 
+        [attr.x1]="lineStartX"
+        [attr.y1]="lineBottomY"
+        [attr.x2]="lineEndX"
+        [attr.y2]="lineBottomY"
+        stroke="#333"
+        stroke-width="2"
+      />
+      <polygon [attr.points]="getXAxisArrowPoints()" fill="#333" />
+    </g>
+
+    <!-- Axis Labels -->
+    <g class="axis-labels">
+      <text
+        class="fs-12 fw-700 text-color-dark"
+        [attr.x]="lineStartX - 25"
+        [attr.y]="(lineTopY + lineBottomY) / 2"
+        text-anchor="middle"
+        [attr.transform]="'rotate(-90 ' + (lineStartX - 25) + ' ' + ((lineTopY + lineBottomY) / 2) + ')'"
+      >
+        Value
+      </text>
+      <text
+        class="fs-12 fw-700 text-color-dark"
+        [attr.x]="getLineCenterX()"
+        [attr.y]="lineBottomY + 30"
+        text-anchor="middle"
+      >
+        Platforms
+      </text>
+    </g>
+
+    <!-- Y-axis Ticks -->
+    <g class="y-axis-ticks">
+      <g *ngFor="let tick of getAxisTicks()">
+        <line
+          [attr.x1]="lineStartX - 4"
+          [attr.y1]="getLineY(tick)"
+          [attr.x2]="lineStartX"
+          [attr.y2]="getLineY(tick)"
+          stroke="#333"
+          stroke-width="1"
+        />
+        <text class="fs-10 fw-600 text-color-muted-strong" [attr.x]="lineStartX - 10" [attr.y]="getLineY(tick) + 4" text-anchor="end">{{ tick }}</text>
+      </g>
+    </g>
+
+    <!-- Line and Data Points -->
+    <polyline
+      [attr.points]="getLinePoints()"
+      fill="none"
+      stroke="#3f51b5"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <g class="data-points">
+      <g 
+        *ngFor="let item of chartOptions?.series; let i = index"
+        class="data-point"
+      >
+        <circle 
+          [attr.cx]="getLineX(i)"
+          [attr.cy]="getLineY(item.value)"
+          r="6"
+          [attr.fill]="item.color"
+          stroke="white"
+          stroke-width="2"
+          class="data-circle transition-quick cursor-pointer"
+        />
+        <g class="tooltip-group pe-none">
+          <rect 
+            [attr.x]="getLineX(i) - 25"
+            [attr.y]="getLineY(item.value) - 40"
+            width="50"
+            height="25"
+            fill="black"
+            rx="4"
+            class="tooltip-rect"
+          />
+          <text 
+            class="tooltip-text fs-14 fw-700 pe-none"
+            [attr.x]="getLineX(i)"
+            [attr.y]="getLineY(item.value) - 22"
+            fill="white"
+            text-anchor="middle"
+          >
+            {{ item.value }}
+          </text>
+        </g>
+      </g>
+    </g>
+
+    <!-- X-axis Labels -->
+    <g class="x-axis-labels">
+      <text 
+        class="fs-11 text-color-muted"
+        *ngFor="let item of chartOptions?.series; let i = index"
+        [attr.x]="getLineX(i)"
+        [attr.y]="lineBottomY + 15"
+        text-anchor="middle"
+      >
+        {{ item.name }}
+      </text>
+    </g>
+  </svg>
+
+  <!-- Pie Chart -->
+  <svg *ngIf="chartOptions?.type === 'pie'" class="pie-chart w-100 h-300 h-md-250 h-sm-200" viewBox="0 0 400 300">
+    <g class="pie-slices">
+      <path 
+        *ngFor="let item of chartOptions?.series; let i = index"
+        [attr.d]="getPiePath(i)"
+        [attr.fill]="item.color"
+        [attr.title]="item.name + ': ' + item.value + ' (' + getPercentage(item.value) + '%)'"
+        class="pie-slice transition-standard cursor-pointer"
+      />
+      <g 
+        *ngFor="let item of chartOptions?.series; let i = index" 
+        class="pie-tooltip-group pe-none"
+        [attr.transform]="'translate(' + getPieTooltipPosition(i).x + ', ' + getPieTooltipPosition(i).y + ')'"
+      >
+        <rect 
+          x="-30" 
+          y="-13" 
+          width="60" 
+          height="25" 
+          rx="4"
+          class="pie-tooltip-rect fill-tooltip-bg"
+        />
+        <text 
+          class="pie-tooltip-text fs-11 fw-700 pe-none text-color-white text-anchor-middle"
+          x="0" 
+          y="-2" 
+        >
+          {{ item.name }}
+        </text>
+        <text 
+          class="pie-tooltip-text fs-10 pe-none text-color-white text-anchor-middle"
+          x="0" 
+          y="10" 
+        >
+          {{ item.value }} ({{ getPercentage(item.value) }}%)
+        </text>
+      </g>
+    </g>
+
+    <!-- Legend -->
+    <g class="legend" transform="translate(320, 50)">
+      <g 
+        *ngFor="let item of chartOptions?.series; let i = index" 
+        [attr.transform]="'translate(0, ' + (i * 25) + ')'"
+        class="legend-item cursor-pointer"
+      >
+        <rect x="0" y="5" width="15" height="15" [attr.fill]="item.color" class="legend-rect transition-standard"/>
+        <text x="20" y="12" class="legend-text fs-12 text-color-muted transition-standard hover-fw-700-on-legend">{{ item.name }}</text>
+        <text x="20" y="24" class="legend-value fs-10 text-color-subtle transition-standard hover-fw-700-on-legend">{{ item.value }} ({{ getPercentage(item.value) }}%)</text>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Fallback Message -->
+  <div *ngIf="!chartOptions" class="no-data">
+    <p>No chart data available</p>
+  </div>
+</div>

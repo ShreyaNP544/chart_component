@@ -1,0 +1,581 @@
+$color-text-dark: #333;
+$color-text-muted: #666;
+$color-text-muted-strong: #4b5563;
+$chart-max-width: 760px;
+$transition-quick: all 0.2s ease;
+$transition-standard: all 0.3s ease;
+
+.chart-container {
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 8px 32px rgba(31, 38, 135, 0.37),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  margin: 0;
+}
+
+
+.chart-title {
+  margin-bottom: 40px;
+  letter-spacing: normal;
+  position: relative;
+  z-index: 1;
+}
+
+
+
+
+// Column Chart Styles
+.column-chart {
+  max-width: $chart-max-width;
+  margin: 0 auto;
+
+  .chart-area {
+    gap: 32px;
+    margin-bottom: 25px;
+    padding: 0 30px 0 72px;
+    position: relative;
+
+    // Y-axis
+    &::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: $color-text-dark;
+      border-radius: 2px;
+    }
+
+    // X-axis
+    &::after {
+      content: '';
+      position: absolute;
+      left: 24px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      background: $color-text-dark;
+      border-radius: 2px;
+    }
+  }
+
+  .y-axis-label {
+    left: -40px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: center;
+  }
+
+  .y-ticks {
+    left: -10px;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    pointer-events: none;
+  }
+
+  .y-tick {
+    left: 0;
+
+    .tick-value {
+      left: 0;
+      bottom: -7px;
+      width: 20px;
+      text-align: right;
+    }
+
+    .tick-mark {
+      left: 22px;
+      bottom: 0;
+      width: 8px;
+      height: 1px;
+      background: $color-text-dark;
+    }
+  }
+
+  .bar {
+    width: 56px;
+    min-height: 10px;
+    position: relative;
+    z-index: 1;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-radius: 12px 12px 0 0;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 
+      0 8px 32px rgba(31, 38, 135, 0.37),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    animation: barGrow 1s ease-out forwards;
+    transform-origin: bottom;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.3) 0%, 
+        rgba(255, 255, 255, 0.1) 50%, 
+        rgba(255, 255, 255, 0.05) 100%);
+      border-radius: inherit;
+      z-index: 1;
+    }
+
+    &:hover {
+      transform: translateY(-10px) scale(1.08);
+      filter: brightness(1.3) saturate(1.2);
+      box-shadow: 
+        0 20px 60px rgba(31, 38, 135, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .bar-value {
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #000000;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: $transition-standard;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    &:hover .bar-value {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-5px);
+    }
+  }
+
+  .x-axis {
+    gap: 32px;
+    padding: 0 30px 0 72px;
+
+    .x-label {
+      width: 56px;
+      text-align: center;
+      min-height: 34px;
+      transition: $transition-standard;
+      cursor: pointer;
+
+      &:hover {
+        color: $color-text-dark;
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+// Line Chart Styles
+.line-chart {
+  max-width: $chart-max-width;
+  margin: 0 auto;
+
+  .grid line {
+    stroke-dasharray: 3, 3;
+    opacity: 0.5;
+  }
+
+  .axes line {
+    stroke: $color-text-dark;
+    stroke-width: 2;
+  }
+
+  .axes polygon {
+    fill: $color-text-dark;
+  }
+
+  .axis-labels text {
+    fill: currentColor;
+  }
+
+  .y-axis-ticks text {
+    fill: currentColor;
+  }
+
+  polyline {
+    stroke: #3f51b5;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .data-points {
+    .data-circle {
+      transition: $transition-quick;
+      cursor: pointer;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+
+      &:hover {
+        r: 8;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      }
+    }
+
+    // Line Chart Tooltips 
+    .tooltip-group {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .data-point:hover .tooltip-group {
+      opacity: 1 !important;
+    }
+
+    .tooltip-rect {
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    .tooltip-text {
+      pointer-events: none;
+      text-shadow: none;
+    }
+  }
+}
+
+// Pie Chart Styles
+.pie-chart {
+  max-width: 400px;
+
+  .pie-slice {
+    transition: $transition-standard;
+    cursor: pointer;
+    stroke: white;
+    stroke-width: 2;
+
+    &:hover {
+      filter: brightness(1.1);
+      transform: scale(1.05);
+      transform-origin: center;
+    }
+  }
+
+  // Pie Chart Tooltips
+  .pie-tooltip-group {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .pie-slice:hover ~ .pie-tooltip-group {
+    opacity: 1;
+  }
+
+  .pie-tooltip-rect {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  }
+
+  .pie-tooltip-text {
+    pointer-events: none;
+  }
+
+  .legend {
+    .legend-item {
+      cursor: pointer;
+
+      &:hover .legend-rect {
+        filter: brightness(1.2);
+      }
+
+      &:hover .legend-text {
+        fill: $color-text-dark;
+      }
+    }
+
+    .legend-rect {
+      transition: $transition-standard;
+    }
+
+    .legend-text {
+      transition: $transition-standard;
+    }
+
+    .legend-value {
+      opacity: 0.8;
+      transition: $transition-standard;
+    }
+
+    .legend-item:hover .legend-value {
+      opacity: 1;
+      fill: $color-text-muted;
+    }
+  }
+}
+
+// No Data State
+.no-data {
+  padding: 40px;
+  color: $color-text-muted;
+  font-style: italic;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .chart-container {
+    margin: 10px;
+    padding: 15px;
+  }
+
+  .column-chart {
+    .chart-area {
+      gap: 10px;
+    }
+
+    .bar {
+      width: 40px;
+    }
+
+    .x-axis .x-label {
+      width: 40px;
+    }
+  }
+
+  .line-chart,
+  .pie-chart {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-container {
+    margin: 5px;
+    padding: 10px;
+  }
+
+  .column-chart {
+    .chart-area {
+      gap: 8px;
+    }
+
+    .bar {
+      width: 30px;
+    }
+
+    .x-axis .x-label {
+      width: 30px;
+    }
+  }
+
+  .line-chart,
+  .pie-chart {
+    max-width: 250px;
+  }
+}
+
+
+
+// Common Styles
+.fs-10 {
+  font-size: 10px;
+}
+
+.fs-11 {
+  font-size: 11px;
+}
+
+.fs-12 {
+  font-size: 12px;
+}
+
+.fs-14 {
+  font-size: 14px;
+}
+
+.fs-16 {
+  font-size: 16px;
+}
+
+.fs-18 {
+  font-size: 18px;
+}
+
+.fs-20 {
+  font-size: 20px;
+}
+
+.fs-32 {
+  font-size: 32px;
+}
+
+.fs-9 {
+  font-size: 9px;
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+.fw-700 {
+  font-weight: 700;
+}
+
+.text-color-dark {
+  color: $color-text-dark;
+  fill: $color-text-dark;
+}
+
+.text-color-black {
+  color: #000000;
+  fill: #000000;
+}
+
+.text-color-muted {
+  color: $color-text-muted;
+  fill: $color-text-muted;
+}
+
+.text-color-muted-strong {
+  color: $color-text-muted-strong;
+  fill: $color-text-muted-strong;
+}
+
+.text-color-subtle {
+  color: #999;
+  fill: #999;
+}
+
+.text-color-white {
+  color: #fff;
+  fill: #fff;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.transition-standard {
+  transition: $transition-standard;
+}
+
+.transition-quick {
+  transition: $transition-quick;
+}
+
+.pe-none {
+  pointer-events: none;
+}
+
+.position-absolute {
+  position: absolute;
+}
+
+.legend-item:hover .hover-fw-700-on-legend {
+  font-weight: 700;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.h-100 {
+  height: 100%;
+}
+
+.h-220 {
+  height: 220px;
+}
+
+.h-320 {
+  height: 320px;
+}
+
+.h-300 {
+  height: 300px;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.align-start {
+  align-items: flex-start;
+}
+
+.align-end {
+  align-items: flex-end;
+}
+
+.align-center {
+  align-items: center;
+}
+
+.text-anchor-middle {
+  text-anchor: middle;
+}
+
+.fill-tooltip-bg {
+  fill: rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+  .fs-md-20 {
+    font-size: 20px;
+  }
+
+  .fs-md-10 {
+    font-size: 10px;
+  }
+
+  .h-md-150 {
+    height: 150px;
+  }
+
+  .h-md-250 {
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fs-sm-18 {
+    font-size: 18px;
+  }
+
+  .fs-sm-9 {
+    font-size: 9px;
+  }
+
+  .h-sm-120 {
+    height: 120px;
+  }
+
+  .h-sm-200 {
+    height: 200px;
+  }
+}

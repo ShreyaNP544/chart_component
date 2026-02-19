@@ -1,0 +1,18 @@
+<section class="page-content">
+  <h1 class="picker-title">Choose a chart type</h1>
+
+  <div class="chart-picker" role="list" aria-label="Chart type options">
+    <button
+      *ngFor="let chart of chartCards"
+      type="button"
+      role="listitem"
+      class="chart-card"
+      [class.selected]="selectedChartType === chart.type"
+      (click)="selectChart(chart.type)"
+    >
+      <div class="chart-badge">{{ chart.type | titlecase }}</div>
+    </button>
+  </div>
+
+  <io-chart [chartOptions]="selectedChartOptions"></io-chart>
+</section>
